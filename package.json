@@ -18,10 +18,13 @@
   "devDependencies": {
     "@types/node": "^25.6.0",
     "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.4"
   },
   "dependencies": {
+    "graphql": "^16.13.2",
+    "graphql-tag": "^2.12.6",
     "zod": "^4.3.6",
     "zod-to-json-schema": "^3.25.2"
   }

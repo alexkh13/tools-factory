@@ -8,7 +8,11 @@ export function createTool<P, R>(
 ): Tool<P, R> {
   return {
     definition,
-    execute,
+    execute: async function* (params: P) {
+      const result = await execute(params);
+      yield result;
+      return result;
+    },
   };
 }
 
@@ -29,9 +33,11 @@ export function createZodTool<S extends z.ZodTypeAny, R>(
   return {
     definition: toolDefinition,
     zodDefinition: definition,
-    execute: async (params: z.infer<S>) => {
+    execute: async function* (params: z.infer<S>) {
       const validatedParams = definition.schema.parse(params);
-      return execute(validatedParams);
+      const result = await execute(validatedParams);
+      yield result;
+      return result;
     },
   };
 }

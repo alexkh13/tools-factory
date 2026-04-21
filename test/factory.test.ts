@@ -2,6 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { createTool, createZodTool } from '../src/factory.js';
 
+async function getFinalValue(gen: any) {
+  let last;
+  for await (const val of gen) {
+    last = val;
+  }
+  return last;
+}
+
 describe('createTool', () => {
   it('should create a tool with the given definition and execute function', async () => {
     const definition = {
@@ -22,7 +30,7 @@ describe('createTool', () => {
     const tool = createTool(definition, execute);
 
     expect(tool.definition).toEqual(definition);
-    const result = await tool.execute({ a: 1, b: 2 });
+    const result = await getFinalValue(tool.execute({ a: 1, b: 2 }));
     expect(result).toBe(3);
   });
 });
@@ -49,12 +57,12 @@ describe('createZodTool', () => {
     expect(tool.definition.name).toBe('greet');
     expect(tool.definition.parameters).toBeDefined();
 
-    const result = await tool.execute({ name: 'Alice', age: 30 });
+    const result = await getFinalValue(tool.execute({ name: 'Alice', age: 30 }));
     expect(result).toBe('Hello Alice, you are 30');
 
-    const resultNoAge = await tool.execute({ name: 'Bob' });
+    const resultNoAge = await getFinalValue(tool.execute({ name: 'Bob' }));
     expect(resultNoAge).toBe('Hello Bob');
 
-    await expect(tool.execute({ name: 123 } as any)).rejects.toThrow();
+    await expect(getFinalValue(tool.execute({ name: 123 } as any))).rejects.toThrow();
   });
 });
