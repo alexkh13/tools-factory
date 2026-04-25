@@ -108,6 +108,42 @@ configs.forEach(conf => {
 });
 ```
 
+## Advanced Features: Middleware & Smart Tools
+
+You can build sophisticated "Smart Tools" that map natural language prompts to structured data using GraphQL and observable middleware.
+
+```typescript
+import { createSmartTool, ToolRegistry } from 'tools-factory';
+
+const registry = new ToolRegistry();
+
+// 1. Global Observability Middleware
+registry.useOutput(async function* (result) {
+  yield { type: 'thinking', message: 'Enriching data...' };
+  return { ...result, processedAt: new Date() };
+});
+
+// 2. Define a Smart Tool with GraphQL Mapping
+const smartTool = createSmartTool({
+  name: 'inventory_manager',
+  sdl: 'type Query { items: [Item] } type Item { id: ID! name: String }',
+  resolvers: { items: () => [{ id: '1', name: 'Laptop' }] },
+  translator: async function* (prompt) {
+    // Translate prompt to GraphQL query...
+    return { query: '{ items { name } }' };
+  }
+});
+
+registry.register(smartTool);
+
+// 3. Observable Execution
+const stream = registry.executeStream('inventory_manager', 'Show inventory');
+for await (const chunk of stream) {
+  if (chunk.type) console.log(`[${chunk.type}] ${chunk.message}`);
+  else console.log('Final Result:', chunk);
+}
+```
+
 ## License
 
 ISC
